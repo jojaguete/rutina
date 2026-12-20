@@ -1,0 +1,257 @@
+#dashboard {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6vw 8vw;
+  background: linear-gradient(90deg, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.38) 55%, rgba(0,0,0,0.08) 100%);
+}
+
+#dashboard:not(.active) {
+  display: none;
+}
+
+.dash-content {
+  max-width: 460px;
+}
+
+.dash-badge {
+  font-size: 12px;
+  letter-spacing: 3px;
+  color: var(--accent);
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+.dash-title {
+  font-size: clamp(32px, 5vw, 58px);
+  letter-spacing: 6px;
+  font-weight: 700;
+  color: #f0eee9;
+  text-shadow: 0 0 24px rgba(184, 59, 59, 0.25);
+  margin-bottom: 10px;
+}
+
+.dash-subtitle {
+  font-size: 14px;
+  color: var(--muted);
+  margin-bottom: 34px;
+  line-height: 1.5;
+}
+
+.dash-menu {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.menu-btn {
+  background: transparent;
+  border: none;
+  border-left: 2px solid transparent;
+  color: #cfd2d6;
+  font-family: inherit;
+  font-size: 16px;
+  letter-spacing: 3px;
+  padding: 8px 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.menu-btn:hover:not(:disabled),
+.menu-btn:active:not(:disabled) {
+  color: #fff;
+  border-left-color: var(--accent);
+  padding-left: 22px;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.35);
+}
+
+.menu-btn.primary {
+  color: #fff;
+  border-left-color: var(--accent);
+}
+
+.menu-btn.small {
+  font-size: 13px;
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+}
+
+.menu-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.dash-footer {
+  position: absolute;
+  bottom: 20px;
+  left: 8vw;
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 1px;
+}
+
+/* Modales de nombres y ajustes */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: rgba(0, 0, 0, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.modal-card h2 {
+  font-size: 18px;
+  letter-spacing: 3px;
+}
+
+.modal-desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.modal-card label {
+  font-size: 12px;
+  color: #c5c8cc;
+  margin-top: 6px;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.modal-card input[type="text"] {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  padding: 10px 12px;
+  outline: none;
+  user-select: text;
+}
+
+.modal-card input[type="text"]:focus,
+.modal-card select:focus {
+  border-color: var(--accent);
+}
+
+.modal-card select {
+  background: #14181c;
+  color: #fff;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 0 10px;
+  outline: none;
+  cursor: pointer;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* HUD Cinemática */
+#cinematic-hud {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+}
+
+#car-clock {
+  position: absolute;
+  top: 22px;
+  left: 28px;
+  font-size: 28px;
+  letter-spacing: 4px;
+  color: #e05a47;
+  text-shadow: 0 0 12px rgba(224, 90, 71, 0.65);
+}
+
+#subtitle-box {
+  position: absolute;
+  bottom: 36px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(82%, 720px);
+  text-align: center;
+  font-size: clamp(14px, 2vw, 18px);
+  color: #f3f1eb;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  line-height: 1.4;
+}
+
+.skip-btn {
+  position: absolute;
+  top: 22px;
+  right: 26px;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid var(--border);
+  color: #ccc;
+  font-family: inherit;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+/* Display LED de la radio encendida durante la cinemática */
+#car-radio {
+  position: absolute;
+  top: 60px;
+  left: 28px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  background: rgba(8, 12, 14, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: #a7d1c8;
+  text-shadow: 0 0 8px rgba(167, 209, 200, 0.4);
+  transition: all 0.12s ease;
+}
+
+#car-radio .radio-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4cd188;
+  box-shadow: 0 0 6px #4cd188;
+}
+
+#car-radio.glitch {
+  color: #ff6b6b;
+  border-color: rgba(255, 107, 107, 0.55);
+  text-shadow: 0 0 10px rgba(255, 107, 107, 0.7);
+}
+
+#car-radio.glitch .radio-dot {
+  background: #ff4b4b;
+  box-shadow: 0 0 8px #ff4b4b;
+}

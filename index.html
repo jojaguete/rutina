@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rutina — T1: Al final del turno</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <link rel="stylesheet" href="css/controls.css" />
+  <!-- Three.js desde CDN -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+</head>
+<body>
+  <!-- Aviso de rotación solo si el móvil está en vertical -->
+  <div id="rotate-overlay">
+    <div class="rotate-icon">📱</div>
+    <p>Gira el móvil en horizontal para entrar</p>
+  </div>
+
+  <!-- Fondo cinematográfico 2D (imágenes reales + lluvia animada) -->
+  <div id="scene-bg" class="scene-bg exterior"></div>
+  <canvas id="game-canvas"></canvas>
+  <canvas id="game-canvas-3d" class="hidden"></canvas>
+
+  <!-- Capa de estética VHS / grano y viñeta -->
+  <div id="vhs-overlay"></div>
+  <div id="fade-overlay"></div>
+
+  <!-- DASHBOARD (Menú principal) -->
+  <section id="dashboard" class="screen active">
+    <div class="dash-content">
+      <div class="dash-badge">TEMPORADA 1 · Al final del turno</div>
+      <h1 id="game-title" class="dash-title">RUTINA</h1>
+      <p class="dash-subtitle">A veces, esperar cinco minutos más es un error.</p>
+
+      <nav class="dash-menu">
+        <button id="btn-new-game" class="menu-btn primary">NUEVA PARTIDA</button>
+        <button id="btn-continue" class="menu-btn" disabled>CONTINUAR</button>
+        <button id="btn-settings" class="menu-btn">AJUSTES</button>
+        <button id="btn-controls" class="menu-btn">CONTROLES</button>
+      </nav>
+    </div>
+    <div class="dash-footer">Auriculares recomendados · Pulsa para activar el audio</div>
+  </section>
+
+  <!-- MODAL: Configuración de nombres y género antes de empezar -->
+  <section id="setup-modal" class="modal hidden">
+    <div class="modal-card">
+      <h2>ANTES DE EMPEZAR</h2>
+      <p class="modal-desc">Personaliza la historia. Estos nombres y pronombres aparecerán en los mensajes y llamadas.</p>
+
+      <label for="input-player">Tu nombre</label>
+      <div class="input-row">
+        <input id="input-player" type="text" maxlength="16" placeholder="Ej. Álex" autocomplete="off" />
+        <select id="select-player-gender" aria-label="Tu género">
+          <option value="M">Él</option>
+          <option value="F">Ella</option>
+        </select>
+      </div>
+
+      <label for="input-partner">Nombre de tu pareja</label>
+      <div class="input-row">
+        <input id="input-partner" type="text" maxlength="16" placeholder="Ej. Alba" autocomplete="off" />
+        <select id="select-partner-gender" aria-label="Género de tu pareja">
+          <option value="F">Ella</option>
+          <option value="M">Él</option>
+        </select>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-setup-cancel" class="menu-btn small">VOLVER</button>
+        <button id="btn-setup-start" class="menu-btn primary small">EMPEZAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: Ajustes rápidos -->
+  <section id="settings-modal" class="modal hidden" style="z-index: 120;">
+    <div class="modal-card">
+      <h2>AJUSTES</h2>
+      <label for="range-volume">Volumen general: <span id="vol-label">70%</span></label>
+      <input id="range-volume" type="range" min="0" max="100" value="70" />
+
+      <label for="range-sens">Sensibilidad de cámara: <span id="sens-label">1.0</span></label>
+      <input id="range-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+
+      <div class="modal-actions">
+        <button id="btn-settings-close" class="menu-btn primary small">CERRAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MODAL: Controles PC y Móvil -->
+  <section id="controls-modal" class="modal hidden" style="z-index: 120;">
+    <div class="modal-card">
+      <h2>CONTROLES</h2>
+      <p class="modal-desc"><strong>PC:</strong></p>
+      <p class="modal-desc">
+        • Moverse: <strong>W A S D</strong> / Flechas<br />
+        • Mirar: <strong>Ratón</strong> · Pausa: <strong>P / ESC</strong><br />
+        • Linterna: <strong>F</strong> · Móvil: <strong>M</strong><br />
+        • Agacharse: <strong>Mayús Izq.</strong> · Interactuar: <strong>E</strong>
+      </p>
+      <p class="modal-desc" style="margin-top:8px;"><strong>Móvil (Horizontal):</strong></p>
+      <p class="modal-desc">
+        • Izquierda: <strong>Joystick virtual</strong><br />
+        • Derecha: <strong>Arrastrar para mirar</strong> + botones rápidos
+      </p>
+      <div class="modal-actions">
+        <button id="btn-controls-close" class="menu-btn primary small">CERRAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- HUD DE CINEMÁTICA -->
+  <div id="cinematic-hud" class="hidden">
+    <div id="car-clock">22:00</div>
+    <div id="car-radio">
+      <span class="radio-dot"></span>
+      <span id="radio-freq">FM 98.4</span>
+      <span id="radio-song">· Noche en la ciudad</span>
+    </div>
+    <div id="subtitle-box"></div>
+    <button id="btn-skip-intro" class="skip-btn">Saltar intro</button>
+  </div>
+
+  <div id="interact-prompt" class="hidden" style="position:fixed;bottom:14%;left:50%;transform:translateX(-50%);background:rgba(8,12,14,0.82);border:1px solid rgba(255,255,255,0.22);padding:8px 16px;font-size:14px;letter-spacing:1px;color:#e6f0ed;z-index:20;"></div>
+
+  <!-- NOTIFICACIÓN / MÓVIL 2D -->
+  <div id="phone-toast" class="hidden">
+    <div class="toast-header">
+      <span id="toast-sender">Mensaje</span>
+      <span id="toast-time">23:30</span>
+    </div>
+    <p id="toast-text"></p>
+  </div>
+
+  <div id="phone-overlay" class="hidden">
+    <div class="phone-frame">
+      <div class="phone-notch"></div>
+      <div class="phone-statusbar">
+        <span id="phone-clock">23:35</span>
+        <span>Sin servicio · 18%</span>
+      </div>
+      <div class="phone-chat-header" id="phone-chat-name">Pareja</div>
+      <div id="phone-messages" class="phone-messages"></div>
+      <button id="btn-close-phone" class="phone-close-btn">Guardar móvil</button>
+    </div>
+  </div>
+
+  <!-- CONTROLES MÓVILES HORIZONTALES -->
+  <div id="touch-controls" class="hidden">
+    <div id="look-zone"></div>
+    <div id="joystick-zone">
+      <div id="joystick-base" class="hidden">
+        <div id="joystick-knob"></div>
+      </div>
+    </div>
+
+    <div id="action-buttons">
+      <button id="btn-flashlight" class="ctrl-btn" title="Linterna">🔦</button>
+      <button id="btn-phone" class="ctrl-btn" title="Móvil">📱<span id="phone-dot" class="hidden"></span></button>
+      <button id="btn-crouch" class="ctrl-btn" title="Agacharse">⬇</button>
+      <button id="btn-interact" class="ctrl-btn contextual hidden" title="Interactuar">✋</button>
+    </div>
+  </div>
+
+  <!-- Botón de Pausa flotante -->
+  <button id="btn-pause" class="hidden" style="position:fixed; top:14px; right:14px; z-index:80; background:rgba(12,18,20,0.85); color:#e6eceb; border:1px solid #3f524e; padding:8px 14px; border-radius:6px; font-family:monospace; cursor:pointer;">
+    ⏸ PAUSA
+  </button>
+
+  <!-- Modal de Pausa (sin display:flex inline para que .hidden funcione) -->
+  <div id="pause-modal" class="hidden" style="position:fixed; inset:0; z-index:110; background:rgba(4,6,8,0.84); align-items:center; justify-content:center;">
+    <div style="background:#101618; border:1px solid #2f423e; padding:26px 32px; border-radius:10px; min-width:260px; text-align:center; color:#e6eceb; font-family:monospace;">
+      <h2 style="margin:0 0 18px; letter-spacing:3px;">PAUSA</h2>
+      <button id="btn-resume" style="width:100%; margin:6px 0; padding:10px; background:#1b4d3e; color:#fff; border:none; border-radius:5px; cursor:pointer;">REANUDAR</button>
+      <button id="btn-pause-settings" style="width:100%; margin:6px 0; padding:10px; background:#232b2d; color:#fff; border:1px solid #3f524e; border-radius:5px; cursor:pointer;">AJUSTES</button>
+      <button id="btn-pause-menu" style="width:100%; margin:6px 0; padding:10px; background:#3b2323; color:#fff; border:1px solid #6b3b3b; border-radius:5px; cursor:pointer;">MENÚ PRINCIPAL</button>
+    </div>
+  </div>
+
+  <!-- Módulos ES6 -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
